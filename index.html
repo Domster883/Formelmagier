@@ -62,7 +62,7 @@ footer button{border:0;background:transparent;color:var(--green);font:700 12px s
 .music-controls button{border:0;border-radius:10px;background:#263c35;color:white;padding:10px 13px}
 /* Maestro Lorenzo stays visible throughout the adventure */
 .lorenzo-float{position:fixed;right:12px;bottom:88px;z-index:55;display:flex;align-items:flex-end;gap:8px;max-width:230px}
-.lorenzo-orb{width:62px;height:62px;flex:none;border:2px solid #d8b783;border-radius:50%;background:linear-gradient(145deg,#344d42,#172b24);box-shadow:0 5px 20px #17251e55;display:grid;place-items:center;font-size:37px;animation:floatGuide 2.4s ease-in-out infinite;cursor:pointer}
+.lorenzo-orb{width:104px;height:174px;flex:none;border:0;border-radius:0;background:transparent;box-shadow:none;display:grid;place-items:end center;animation:floatGuide 2.4s ease-in-out infinite;cursor:pointer;padding:0}.lorenzo-orb img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 8px #17251e44)}
 .lorenzo-bubble{background:#fffdf9;border:1px solid #d8b783;border-radius:14px 14px 3px 14px;padding:9px 11px;box-shadow:0 4px 16px #17251e22;font-size:11px;line-height:1.35;color:#263c35}
 .lorenzo-bubble b{display:block;font:15px Georgia,serif;margin-bottom:3px}
 .lorenzo-pop{position:fixed;right:12px;bottom:158px;z-index:56;width:min(290px,calc(100vw - 24px));display:none;background:#fffdf9;border:1px solid #d8b783;border-radius:17px;padding:14px;box-shadow:0 10px 35px #17251e33;color:#263c35}
@@ -105,7 +105,7 @@ footer button{border:0;background:transparent;color:var(--green);font:700 12px s
 <button type="button" id="introButton">▶<small>Intro</small></button>
 </footer>
 <section id="extraPanel" class="extra-panel" aria-live="polite"></section>
-<div class="lorenzo-float" id="lorenzoFloat"><div class="lorenzo-bubble"><b>Maestro Lorenzo</b>Look up — Florence always has another story to tell.</div><button class="lorenzo-orb" id="lorenzoButton" aria-label="Meet Maestro Lorenzo">🎩</button></div>
+<div class="lorenzo-float" id="lorenzoFloat"><div class="lorenzo-bubble"><b>Maestro Lorenzo</b>Look up — Florence always has another story to tell.</div><button class="lorenzo-orb" id="lorenzoButton" aria-label="Meet Maestro Lorenzo"><img src="/lorenzo.webp" alt="Maestro Lorenzo, your Renaissance guide"></button></div>
 <div class="lorenzo-pop" id="lorenzoPop"><button style="float:right" id="closeLorenzo">CLOSE ✕</button><b style="font:18px Georgia,serif">Maestro Lorenzo</b><p id="lorenzoTip">Welcome, traveller. I’ll help you notice the details others might miss.</p><button id="lorenzoGreeting">MEET LORENZO</button><button id="lorenzoHint">A LITTLE ADVICE</button><button id="lorenzoMap">OPEN WALKING MAP</button></div>
 <script>
 const stops=[
