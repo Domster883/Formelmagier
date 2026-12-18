@@ -80,9 +80,9 @@ footer button{border:0;background:transparent;color:var(--green);font:700 12px s
       <source src="/gemini_generated_video_7f0cefb8.mp4" type="video/mp4">
     </video>
     <p class="intro-fallback" id="introFallback">The intro video could not be loaded. Please try again.</p>
-    <div style="display:flex;justify-content:center;margin:12px auto 0"><iframe id="introMusic" title="Florence intro music" width="220" height="124" style="border:0;border-radius:12px;background:#000" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <iframe id="introMusic" title="Florence background music" width="200" height="200" style="position:fixed;left:-250px;top:0;width:200px;height:200px;opacity:.01;pointer-events:none;border:0" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <p style="font-size:11px;color:#e5e9e5;margin:7px 0">If music does not start automatically, tap PLAY MUSIC.</p>
-    <div class="intro-actions"><button class="intro-skip" type="button" id="skipIntro">SKIP INTRO</button><button class="intro-replay" type="button" id="replayIntro">↻ REPLAY</button><button class="intro-replay" type="button" id="playIntroMusic">♫ PLAY MUSIC</button></div>
+    <div class="intro-actions"><button class="intro-skip" type="button" id="skipIntro">SKIP INTRO</button><button class="intro-replay" type="button" id="replayIntro">↻ REPLAY</button><button class="intro-replay" type="button" id="playIntroMusic">♫ MUSIC ON</button></div>
   </div>
 </div>
 <footer class="app-nav">
@@ -124,7 +124,7 @@ const mapURL="https://www.google.com/maps/dir/Florence+Cathedral,+Florence/Galle
 document.getElementById("mapbtn").onclick=()=>window.open(mapURL,"_blank");const mapFoot=document.getElementById("mapfoot");if(mapFoot)mapFoot.onclick=e=>{e.preventDefault();window.open(mapURL,"_blank")};
 document.getElementById("reset").onclick=()=>{if(confirm("Reset all checklist progress and saved selfies on this device?")){speechSynthesis?.cancel?.();state={};save();render()}};
 const introMusicUrl='https://www.youtube.com/embed/bPHB86MDESw?autoplay=1&playsinline=1&rel=0';
-function startIntroMusic(){const player=document.getElementById('introMusic');if(player&&!player.src)player.src=introMusicUrl;}
+function startIntroMusic(){const player=document.getElementById('introMusic');const button=document.getElementById('playIntroMusic');if(!player)return;player.src=introMusicUrl+'&mute=0';if(button){button.textContent='♫ MUSIC STARTING…';button.disabled=true;setTimeout(()=>{button.textContent='♫ MUSIC ON';button.disabled=false},900)}}
 function stopIntroMusic(){const player=document.getElementById('introMusic');if(player)player.src='';}
 function closeIntro(){const layer=document.getElementById('introLayer');const video=document.getElementById('introVideo');layer.classList.remove('show');video.pause();stopIntroMusic();try{localStorage.setItem('florenzIntroSeen','1')}catch(e){}}
 function openIntro(){const layer=document.getElementById('introLayer');const video=document.getElementById('introVideo');const fallback=document.getElementById('introFallback');layer.classList.add('show');fallback.style.display='none';video.currentTime=0;video.play().catch(()=>{});startIntroMusic();}
