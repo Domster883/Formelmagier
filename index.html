@@ -60,6 +60,16 @@ footer button{border:0;background:transparent;color:var(--green);font:700 12px s
 @keyframes floatGuide{50%{transform:translateY(-5px) rotate(4deg)}}
 .music-controls{display:flex;gap:8px;flex-wrap:wrap}
 .music-controls button{border:0;border-radius:10px;background:#263c35;color:white;padding:10px 13px}
+/* Maestro Lorenzo stays visible throughout the adventure */
+.lorenzo-float{position:fixed;right:12px;bottom:88px;z-index:55;display:flex;align-items:flex-end;gap:8px;max-width:230px}
+.lorenzo-orb{width:62px;height:62px;flex:none;border:2px solid #d8b783;border-radius:50%;background:linear-gradient(145deg,#344d42,#172b24);box-shadow:0 5px 20px #17251e55;display:grid;place-items:center;font-size:37px;animation:floatGuide 2.4s ease-in-out infinite;cursor:pointer}
+.lorenzo-bubble{background:#fffdf9;border:1px solid #d8b783;border-radius:14px 14px 3px 14px;padding:9px 11px;box-shadow:0 4px 16px #17251e22;font-size:11px;line-height:1.35;color:#263c35}
+.lorenzo-bubble b{display:block;font:15px Georgia,serif;margin-bottom:3px}
+.lorenzo-pop{position:fixed;right:12px;bottom:158px;z-index:56;width:min(290px,calc(100vw - 24px));display:none;background:#fffdf9;border:1px solid #d8b783;border-radius:17px;padding:14px;box-shadow:0 10px 35px #17251e33;color:#263c35}
+.lorenzo-pop.show{display:block;animation:reveal .2s ease-out}
+.lorenzo-pop button{border:0;border-radius:10px;background:#263c35;color:white;padding:9px 11px;margin:5px 5px 0 0;font-weight:700;font-size:11px}
+.lorenzo-pop p{font-size:13px;margin:7px 0}
+
 </style></head>
 <body>
 <header><div class="top"><span>FLORENCE · ITALY</span><span>THE CITY ADVENTURE</span></div>
@@ -95,6 +105,8 @@ footer button{border:0;background:transparent;color:var(--green);font:700 12px s
 <button type="button" id="introButton">▶<small>Intro</small></button>
 </footer>
 <section id="extraPanel" class="extra-panel" aria-live="polite"></section>
+<div class="lorenzo-float" id="lorenzoFloat"><div class="lorenzo-bubble"><b>Maestro Lorenzo</b>Look up — Florence always has another story to tell.</div><button class="lorenzo-orb" id="lorenzoButton" aria-label="Meet Maestro Lorenzo">🎩</button></div>
+<div class="lorenzo-pop" id="lorenzoPop"><button style="float:right" id="closeLorenzo">CLOSE ✕</button><b style="font:18px Georgia,serif">Maestro Lorenzo</b><p id="lorenzoTip">Welcome, traveller. I’ll help you notice the details others might miss.</p><button id="lorenzoGreeting">MEET LORENZO</button><button id="lorenzoHint">A LITTLE ADVICE</button><button id="lorenzoMap">OPEN WALKING MAP</button></div>
 <script>
 const stops=[
 ["Florence Cathedral – Duomo","The Renaissance Pose","Recreate a dramatic Renaissance painting pose together in front of the Duomo.","Welcome to Piazza del Duomo, the monumental heart of Florence. For centuries, this cathedral announced the wealth, confidence and ambition of the city. The great engineering mystery was its enormous dome. Filippo Brunelleschi developed an ingenious construction method in the fifteenth century, building without the traditional wooden support structure that many thought was essential. Look up and imagine the skill, patience and daring involved. The dome became a landmark of Renaissance engineering and a symbol of Florence itself.","Start","—"],
@@ -135,6 +147,19 @@ document.getElementById('replayIntro').addEventListener('click',()=>{const v=doc
 document.getElementById('introVideo').addEventListener('ended',closeIntro);
 document.getElementById('introVideo').addEventListener('error',()=>{document.getElementById('introFallback').style.display='block'});
 render();
+const lorenzoLines=[
+"Welcome, traveller. Florence rewards the curious. Start by looking up at the details above the streets.",
+"Look closely at the stonework. The Renaissance is full of small clues hiding in plain sight.",
+"Pause by the Arno and notice how the river connects the stories of this city.",
+"At the next stop, take your time. A good discovery is more than a photograph."
+];
+let lorenzoLine=0;
+function lorenzoSpeak(text){const tip=document.getElementById('lorenzoTip');if(tip)tip.textContent=text;if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=.92;speechSynthesis.speak(u)}}
+document.getElementById('lorenzoButton').addEventListener('click',()=>document.getElementById('lorenzoPop').classList.toggle('show'));
+document.getElementById('closeLorenzo').addEventListener('click',()=>document.getElementById('lorenzoPop').classList.remove('show'));
+document.getElementById('lorenzoGreeting').addEventListener('click',()=>lorenzoSpeak("Welcome, traveller. I am Maestro Lorenzo. Let me guide you through the wonders and hidden details of Florence."));
+document.getElementById('lorenzoHint').addEventListener('click',()=>{lorenzoSpeak(lorenzoLines[lorenzoLine%lorenzoLines.length]);lorenzoLine++});
+document.getElementById('lorenzoMap').addEventListener('click',()=>window.open(mapURL,'_blank'));
 let introSeen=false;try{introSeen=localStorage.getItem('florenzIntroSeen')==='1'}catch(e){}if(!introSeen)openIntro();
 
 
