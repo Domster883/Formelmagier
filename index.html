@@ -86,12 +86,12 @@ footer button{border:0;background:transparent;color:var(--green);font:700 12px s
   <div class="intro-panel">
     <div class="eyebrow" style="margin-bottom:10px">WELCOME TO FLORENCE</div>
     <h2>Romantic Discovery of Florenz</h2>
-    <video id="introVideo" playsinline autoplay muted preload="auto">
+    <video id="introVideo" playsinline autoplay muted loop controls preload="auto">
       <source src="https://romantic-discovery-of-florenz-gbbpgsdbo.vercel.app/gemini_generated_video_7f0cefb8.mp4" type="video/mp4">
     </video>
     <p class="intro-fallback" id="introFallback">The intro video could not be loaded. Please try again.</p>
     <iframe id="introMusic" title="Florence background music" width="200" height="200" style="position:fixed;left:-250px;top:0;width:200px;height:200px;opacity:.01;pointer-events:none;border:0" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-    <p style="font-size:11px;color:#e5e9e5;margin:7px 0">If music does not start automatically, tap PLAY MUSIC.</p>
+    <p style="font-size:11px;color:#e5e9e5;margin:7px 0">The film loops while you explore the intro. Use the video controls for playback; tap MUSIC ON for the separate soundtrack.</p>
     <div class="intro-actions"><button class="intro-skip" type="button" id="skipIntro">SKIP INTRO</button><button class="intro-replay" type="button" id="replayIntro">↻ REPLAY</button><button class="intro-replay" type="button" id="playIntroMusic">♫ MUSIC ON</button></div>
   </div>
 </div>
@@ -148,7 +148,7 @@ document.getElementById('introButton').addEventListener('click',openIntro);
 document.getElementById('skipIntro').addEventListener('click',closeIntro);
 document.getElementById('playIntroMusic').addEventListener('click',startIntroMusic);
 document.getElementById('replayIntro').addEventListener('click',()=>{const v=document.getElementById('introVideo');v.currentTime=0;v.play().catch(()=>{});startIntroMusic();});
-document.getElementById('introVideo').addEventListener('ended',closeIntro);
+
 document.getElementById('introVideo').addEventListener('error',()=>{document.getElementById('introFallback').style.display='block'});
 render();
 const lorenzoLines=[
