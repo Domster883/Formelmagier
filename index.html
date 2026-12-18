@@ -80,7 +80,9 @@ footer button{border:0;background:transparent;color:var(--green);font:700 12px s
       <source src="/gemini_generated_video_7f0cefb8.mp4" type="video/mp4">
     </video>
     <p class="intro-fallback" id="introFallback">The intro video could not be loaded. Please try again.</p>
-    <div class="intro-actions"><button class="intro-skip" type="button" id="skipIntro">SKIP INTRO</button><button class="intro-replay" type="button" id="replayIntro">↻ REPLAY</button></div>
+    <div style="display:flex;justify-content:center;margin:12px auto 0"><iframe id="introMusic" title="Florence intro music" width="220" height="124" style="border:0;border-radius:12px;background:#000" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <p style="font-size:11px;color:#e5e9e5;margin:7px 0">If music does not start automatically, tap PLAY MUSIC.</p>
+    <div class="intro-actions"><button class="intro-skip" type="button" id="skipIntro">SKIP INTRO</button><button class="intro-replay" type="button" id="replayIntro">↻ REPLAY</button><button class="intro-replay" type="button" id="playIntroMusic">♫ PLAY MUSIC</button></div>
   </div>
 </div>
 <footer class="app-nav">
@@ -121,11 +123,15 @@ function update(){let n=0,complete=0;stops.forEach((_,i)=>{let x=state[i]||{};if
 const mapURL="https://www.google.com/maps/dir/Florence+Cathedral,+Florence/Galleria+dell'Accademia,+Florence/Medici+Chapel,+Florence/Piazza+della+Signoria,+Florence/Uffizi+Gallery,+Florence/Ponte+Vecchio,+Florence/Palazzo+Pitti,+Florence/Basilica+of+Santa+Croce,+Florence/Piazzale+Michelangelo,+Florence/San+Miniato+al+Monte,+Florence/data=!4m2!4m1!3e2";
 document.getElementById("mapbtn").onclick=()=>window.open(mapURL,"_blank");document.getElementById("mapfoot").onclick=e=>{e.preventDefault();window.open(mapURL,"_blank")};
 document.getElementById("reset").onclick=()=>{if(confirm("Reset all checklist progress and saved selfies on this device?")){speechSynthesis?.cancel?.();state={};save();render()}};
-function closeIntro(){const layer=document.getElementById('introLayer');const video=document.getElementById('introVideo');layer.classList.remove('show');video.pause();try{localStorage.setItem('florenzIntroSeen','1')}catch(e){}}
-function openIntro(){const layer=document.getElementById('introLayer');const video=document.getElementById('introVideo');const fallback=document.getElementById('introFallback');layer.classList.add('show');fallback.style.display='none';video.currentTime=0;video.play().catch(()=>{});}
+const introMusicUrl='https://www.youtube.com/embed/bPHB86MDESw?autoplay=1&playsinline=1&rel=0';
+function startIntroMusic(){const player=document.getElementById('introMusic');if(player&&!player.src)player.src=introMusicUrl;}
+function stopIntroMusic(){const player=document.getElementById('introMusic');if(player)player.src='';}
+function closeIntro(){const layer=document.getElementById('introLayer');const video=document.getElementById('introVideo');layer.classList.remove('show');video.pause();stopIntroMusic();try{localStorage.setItem('florenzIntroSeen','1')}catch(e){}}
+function openIntro(){const layer=document.getElementById('introLayer');const video=document.getElementById('introVideo');const fallback=document.getElementById('introFallback');layer.classList.add('show');fallback.style.display='none';video.currentTime=0;video.play().catch(()=>{});startIntroMusic();}
 document.getElementById('introButton').addEventListener('click',openIntro);
 document.getElementById('skipIntro').addEventListener('click',closeIntro);
-document.getElementById('replayIntro').addEventListener('click',()=>{const v=document.getElementById('introVideo');v.currentTime=0;v.play().catch(()=>{});});
+document.getElementById('playIntroMusic').addEventListener('click',startIntroMusic);
+document.getElementById('replayIntro').addEventListener('click',()=>{const v=document.getElementById('introVideo');v.currentTime=0;v.play().catch(()=>{});startIntroMusic();});
 document.getElementById('introVideo').addEventListener('ended',closeIntro);
 document.getElementById('introVideo').addEventListener('error',()=>{document.getElementById('introFallback').style.display='block'});
 render();
