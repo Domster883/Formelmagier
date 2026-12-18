@@ -41,6 +41,25 @@ footer button{border:0;background:transparent;color:var(--green);font:700 12px s
 .confetti{position:fixed;top:-15px;width:8px;height:12px;z-index:20;pointer-events:none;animation:fall 1.7s linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(650deg);opacity:0}}
 @media(min-width:650px){main{padding-top:28px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:0 13px}.card{align-self:start}}
+
+.app-nav{gap:0;justify-content:space-around;padding:7px 3px calc(7px + env(safe-area-inset-bottom));overflow-x:auto}
+.app-nav button{min-width:43px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:19px;padding:5px 4px;white-space:nowrap}
+.app-nav button small{font-size:9px;font-weight:700}
+.app-nav button.active{color:#987b50}
+.extra-panel{display:none;position:fixed;z-index:60;left:0;right:0;bottom:62px;max-height:68vh;overflow:auto;background:#fffdf9;border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px 16px 24px;box-shadow:0 -12px 40px #17251e22}
+.extra-panel.show{display:block;animation:reveal .25s ease-out}
+.extra-panel h2{margin-bottom:10px}
+.panel-close{float:right;border:0;background:#f1e8d9;border-radius:20px;padding:7px 12px;color:var(--green)}
+.relic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.relic{background:#f8f4ec;border:1px solid var(--line);border-radius:13px;padding:12px;font-size:12px}
+.relic strong{display:block;font:16px Georgia,serif;margin:4px 0}
+.relic.locked{opacity:.55;filter:grayscale(1)}
+.achievement-row,.journal-entry{background:#f8f4ec;border-radius:12px;padding:12px;margin:9px 0;font-size:13px}
+.guide-chip{display:flex;gap:12px;align-items:center;background:#263c35;color:white;border-radius:14px;padding:13px;margin:10px 0}
+.guide-avatar{font-size:32px;animation:floatGuide 2.4s ease-in-out infinite}
+@keyframes floatGuide{50%{transform:translateY(-5px) rotate(4deg)}}
+.music-controls{display:flex;gap:8px;flex-wrap:wrap}
+.music-controls button{border:0;border-radius:10px;background:#263c35;color:white;padding:10px 13px}
 </style></head>
 <body>
 <header><div class="top"><span>FLORENCE · ITALY</span><span>THE CITY ADVENTURE</span></div>
@@ -64,7 +83,16 @@ footer button{border:0;background:transparent;color:var(--green);font:700 12px s
     <div class="intro-actions"><button class="intro-skip" type="button" id="skipIntro">SKIP INTRO</button><button class="intro-replay" type="button" id="replayIntro">↻ REPLAY</button></div>
   </div>
 </div>
-<footer><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ TOP</a><a href="#cards">CHALLENGES</a><button type="button" id="introButton">▶ INTRO</button><a href="#" id="mapfoot">WALKING MAP ↗</a></footer>
+<footer class="app-nav">
+<button data-tab="top">⌂<small>Top</small></button>
+<button data-tab="challenges">⚑<small>Challenges</small></button>
+<button data-tab="map">▱<small>Walking Map</small></button>
+<button data-tab="collection">☆<small>My Collection</small></button>
+<button data-tab="more">☰<small>More</small></button>
+<button data-tab="music">♫<small>Music</small></button>
+<button type="button" id="introButton">▶<small>Intro</small></button>
+</footer>
+<section id="extraPanel" class="extra-panel" aria-live="polite"></section>
 <script>
 const stops=[
 ["Florence Cathedral – Duomo","The Renaissance Pose","Recreate a dramatic Renaissance painting pose together in front of the Duomo.","Welcome to Piazza del Duomo, the monumental heart of Florence. For centuries, this cathedral announced the wealth, confidence and ambition of the city. The great engineering mystery was its enormous dome. Filippo Brunelleschi developed an ingenious construction method in the fifteenth century, building without the traditional wooden support structure that many thought was essential. Look up and imagine the skill, patience and daring involved. The dome became a landmark of Renaissance engineering and a symbol of Florence itself.","Start","—"],
@@ -103,4 +131,40 @@ document.getElementById('introVideo').addEventListener('error',()=>{document.get
 render();
 let introSeen=false;try{introSeen=localStorage.getItem('florenzIntroSeen')==='1'}catch(e){}if(!introSeen)openIntro();
 
+
+const relicNames=[
+["🏛️","The Dome Fragment","Duomo discovery"],["🗿","David’s Marble Chip","Accademia discovery"],
+["👑","Medici Seal","Medici Chapels discovery"],["⚖️","The Civic Emblem","Piazza della Signoria discovery"],
+["🌸","Venus Petal","Uffizi discovery"],["🌉","Arno Bridge Token","Ponte Vecchio discovery"],
+["🦁","Pitti Crest","Palazzo Pitti discovery"],["📜","The Scholar’s Quill","Santa Croce discovery"],
+["🌅","Golden Horizon","Piazzale Michelangelo discovery"],["✨","San Miniato Star","San Miniato discovery"]
+];
+function relicCount(){return stops.reduce((n,_,i)=>n+((state[i]?.selfie&&state[i]?.challenge)?1:0),0)}
+function showPanel(tab){
+ const p=document.getElementById('extraPanel'); if(!p)return;
+ if(tab==='top'){p.classList.remove('show');window.scrollTo({top:0,behavior:'smooth'});return}
+ if(tab==='challenges'){p.classList.remove('show');document.getElementById('cards').scrollIntoView({behavior:'smooth'});return}
+ let body='';
+ if(tab==='map') body='<h2>Walking Map</h2><p class="small">Follow the ten Florence discoveries in sequence.</p><button class="btn primary" onclick="window.open(mapURL,\'_blank\')">OPEN WALKING ROUTE ↗</button><div class="achievement-row">10 stops · Historic centre to Piazzale Michelangelo · Walking route</div>';
+ if(tab==='collection'){
+ const n=relicCount();
+ body='<h2>My Collection</h2><p class="small">'+n+' of 10 relics collected · Complete both missions at a location to discover its relic.</p><div class="relic-grid">'+relicNames.map((r,i)=>'<div class="relic '+(i<n?'':'locked')+'">'+r[0]+'<strong>'+r[1]+'</strong>'+(i<n?'DISCOVERED':'LOCKED')+'<br><span class="small">'+r[2]+'</span></div>').join('')+'</div><h2 style="margin-top:18px">Achievements</h2><div class="achievement-row">🏛️ First Discovery · '+(n>=1?'Unlocked':'Locked')+'</div><div class="achievement-row">✨ Renaissance Explorer · '+(n>=5?'Unlocked':'Locked')+'</div><div class="achievement-row">🌅 Sunset Seeker · '+(n>=9?'Unlocked':'Locked')+'</div><div class="achievement-row">📖 Keeper of the Florence Codex · '+(n===10?'Unlocked':'Complete the Final Quest')+'</div>';
+ }
+ if(tab==='more'){
+ body='<h2>More</h2><div class="guide-chip"><div class="guide-avatar">🎩</div><div><b>Maestro Lorenzo</b><br><span style="font-size:12px;color:#e5e9e5">Your animated Renaissance guide</span><br><span style="font-size:12px">“Look up — Florence always has another story to tell.”</span></div></div><div class="achievement-row"><b>Journal</b><p>Keep a note of your favourite discovery and the moment you want to remember.</p><textarea id="journalText" rows="3" style="width:100%;border:1px solid #e6dfd3;border-radius:10px;padding:10px" placeholder="Write your Florence journal entry...">'+(localStorage.getItem('florenzJournal')||'')+'</textarea><button class="btn primary" style="margin-top:8px" onclick="localStorage.setItem(\'florenzJournal\',document.getElementById(\'journalText\').value);toast(\'Journal entry saved\')">SAVE JOURNAL</button></div><div class="achievement-row"><b>Final Quest · The Florence Codex</b><p>Collect all ten relics to unlock three trials: Medici knowledge, the meaning of the Arno, and what makes a true discovery.</p><button class="btn primary" onclick="startFinalQuest()">ENTER FINAL QUEST</button><div id="questArea"></div></div>';
+ }
+ if(tab==='music') body='<h2>Music</h2><p class="small">Choose a gentle soundtrack for your walk. Playback opens a royalty-free ambient search in your browser.</p><div class="music-controls"><button onclick="window.open(\'https://www.youtube.com/results?search_query=renaissance+instrumental+ambient+music\',\'_blank\')">▶ Renaissance ambience</button><button onclick="window.open(\'https://www.youtube.com/results?search_query=italian+classical+instrumental+music\',\'_blank\')">▶ Italian classics</button></div>';
+ p.innerHTML='<button class="panel-close" onclick="document.getElementById(\'extraPanel\').classList.remove(\'show\')">Close ✕</button>'+body;
+ p.classList.add('show');
+}
+document.querySelectorAll('.app-nav [data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.app-nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');showPanel(b.dataset.tab)}));
+function startFinalQuest(){
+ const n=relicCount(),q=document.getElementById('questArea');if(n<10){q.innerHTML='<p style="color:#8b5c35">You need all 10 relics first. Current collection: '+n+'/10.</p>';return}
+ const trials=[['The Medici','Name one way the Medici shaped Renaissance Florence.'],['The Arno','Why has the Arno been important to Florence?'],['A True Discovery','What makes a discovery meaningful beyond simply seeing a famous place?']];
+ let step=Number(localStorage.getItem('florenzQuestStep')||0);
+ if(step>=3){q.innerHTML='<h3>🏆 Keeper of the Florence Codex</h3><p>The Codex is yours. Florence has become part of your story.</p>';return}
+ q.innerHTML='<h3>Trial '+(step+1)+' of 3 · '+trials[step][0]+'</h3><p>'+trials[step][1]+'</p><textarea id="questAnswer" rows="3" style="width:100%;border:1px solid #e6dfd3;border-radius:10px;padding:10px" placeholder="Your answer..."></textarea><button class="btn primary" onclick="saveQuestAnswer()">COMPLETE TRIAL</button>';
+ window.currentQuestTrials=trials;
+}
+function saveQuestAnswer(){const a=document.getElementById('questAnswer')?.value.trim();if(!a){toast('Add your answer first');return}const step=Number(localStorage.getItem('florenzQuestStep')||0);localStorage.setItem('florenzQuestAnswer'+step,a);localStorage.setItem('florenzQuestStep',String(step+1));startFinalQuest()}
 </script></body></html>
